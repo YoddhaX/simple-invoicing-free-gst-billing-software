@@ -55,8 +55,11 @@ describe('the amount hint and the advance warning', () => {
 
   test('an empty or zero amount is the field error', () => {
     expect(amountError(parseAmount(''))).toBe('Enter the amount received.');
-    expect(amountError(parseAmount('0'))).toBe('Enter the amount received.');
-    expect(amountError(parseAmount('1,113.50'))).toBeNull();
+    expect(amountError(parseAmount('0'), '0')).toBe('Enter the amount received.');
+    expect(amountError(parseAmount('-5'), '-5')).toBe('Enter the amount received.');
+    expect(amountError(parseAmount('0.001'), '0.001')).toBe('Enter at least ₹0.01.');
+    expect(amountError(parseAmount('0.004'), '0.004')).toBe('Enter at least ₹0.01.');
+    expect(amountError(parseAmount('1,113.50'), '1,113.50')).toBeNull();
     expect(parseAmount('1,113.50')).toBe(1113.5);
   });
 });
@@ -71,6 +74,21 @@ describe('the success toast', () => {
   test('says the bill is paid when nothing is left', () => {
     expect(paymentReceivedMessage(613, 'Demo Traders', 'INV-2026-012', 0)).toBe(
       '₹613.00 received from Demo Traders. INV-2026-012 is paid.',
+    );
+    expect(paymentReceivedMessage(117.99, 'Aarav Traders', 'INV-2026-003', 0, 'INR', 117.99)).toBe(
+      '₹117.99 received from Aarav Traders. INV-2026-003 is paid.',
+    );
+  });
+
+  test('names the extra advance when more than the bill is received', () => {
+    expect(paymentReceivedMessage(500, 'Aarav Traders', 'INV-2026-003', 0, 'INR', 117.99)).toBe(
+      '₹500.00 received from Aarav Traders. INV-2026-003 is paid. ₹382.01 stays with Aarav Traders as advance.',
+    );
+  });
+
+  test('part payment toast is unchanged even when billDue is passed', () => {
+    expect(paymentReceivedMessage(50, 'Aarav Traders', 'INV-2026-003', 67.99, 'INR', 117.99)).toBe(
+      '₹50.00 received from Aarav Traders. ₹67.99 still due on INV-2026-003.',
     );
   });
 });

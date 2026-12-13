@@ -109,11 +109,15 @@ export function paymentReceivedMessage(
   billLabel: string,
   stillDue: number,
   currencyCode = 'INR',
+  billDue?: number,
 ): string {
   const received = `${formatCurrency(amount, currencyCode)} received from ${ledgerName}.`;
-  return stillDue > 0.005
-    ? `${received} ${formatCurrency(stillDue, currencyCode)} still due on ${billLabel}.`
-    : `${received} ${billLabel} is paid.`;
+  if (stillDue > 0.005) {
+    return `${received} ${formatCurrency(stillDue, currencyCode)} still due on ${billLabel}.`;
+  }
+  const extra = billDue !== undefined && billDue >= 0 ? Math.round((amount - billDue) * 100) / 100 : 0;
+  const advanceNote = extra >= 0.005 ? ` ${formatCurrency(extra, currencyCode)} stays with ${ledgerName} as advance.` : '';
+  return `${received} ${billLabel} is paid.${advanceNote}`;
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -134,9 +138,16 @@ export function paymentDateLabel(value: string, now: Date = new Date()): string 
   return year === now.getFullYear() ? short : `${short} ${year}`;
 }
 
-/** "Enter the amount received." when the amount cannot be saved, else null. */
-export function amountError(amount: number): string | null {
-  return amount > 0 ? null : 'Enter the amount received.';
+/** Validation error for the amount box when the amount cannot be saved, else null. */
+export function amountError(amount: number, rawText?: string, currencyCode = 'INR'): string | null {
+  if (amount > 0) return null;
+  if (rawText !== undefined) {
+    const raw = parseFloat(rawText.replace(/,/g, '').trim());
+    if (Number.isFinite(raw) && raw > 0) {
+      return `Enter at least ${formatCurrency(0.01, currencyCode)}.`;
+    }
+  }
+  return 'Enter the amount received.';
 }
 
 /** Parses what was typed in the amount box ("1,113.50" too), rounded to 2 decimals; 0 when it is not a number. */

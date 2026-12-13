@@ -304,7 +304,7 @@ export default function ReceiptModal({
     // Never saved without the bill: wait for what is due on it.
     if (billDue === undefined) return;
     const amount = roundMoney(form.amount);
-    const amountProblem = amountError(amount);
+    const amountProblem = amountError(amount, amountText, currencyCode);
     if (amountProblem) {
       setAmountErrorText(amountProblem);
       window.setTimeout(() => revealFieldError('rcpt-amount'), 0);
@@ -353,7 +353,7 @@ export default function ReceiptModal({
       : '';
     submittingRef.current = false;
     setSubmitting(false);
-    onSuccess(paymentReceivedMessage(saved.amount, ledgerName, label, stillDue, currencyCode) + warningMsg);
+    onSuccess(paymentReceivedMessage(saved.amount, ledgerName, label, stillDue, currencyCode, billDue) + warningMsg);
     onClose();
   }
 
@@ -574,7 +574,7 @@ export default function ReceiptModal({
                     amountTouched.current = true;
                     const nextAmount = parseAmount(e.target.value);
                     setAmountText(e.target.value);
-                    if (amountError(nextAmount) === null) setAmountErrorText('');
+                    if (amountError(nextAmount, e.target.value, currencyCode) === null) setAmountErrorText('');
                     changeAmount(nextAmount);
                   }}
                   onBlur={() => {
