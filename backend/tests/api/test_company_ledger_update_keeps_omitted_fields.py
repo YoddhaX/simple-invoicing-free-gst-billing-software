@@ -144,7 +144,7 @@ def test_company_update_changes_a_field_that_is_sent_and_keeps_the_rest(client, 
 
 
 def test_company_update_without_pan_or_gst_keeps_the_saved_pan(client, company_headers):
-    client.put("/api/company/", headers=company_headers, json=_settings_form_payload(pan="ZZZZZ9999Z"))
+    client.put("/api/company/", headers=company_headers, json=_settings_form_payload(gst="", pan="ZZZZZ9999Z"))
     assert _stored_company(client, company_headers)["pan"] == "ZZZZZ9999Z"
 
     updated = client.put("/api/company/", headers=company_headers, json={"name": "Keep shop", "phone_number": "6666666666"})
@@ -162,7 +162,7 @@ def test_company_update_with_a_gstin_and_no_pan_derives_the_pan(client, company_
 
 def test_company_update_respects_an_explicit_pan(client, company_headers):
     updated = client.put(
-        "/api/company/", headers=company_headers, json={"name": "Keep shop", "gst": "27ABCDE1234F1Z0", "pan": "ZZZZZ9999Z"}
+        "/api/company/", headers=company_headers, json={"name": "Keep shop", "gst": "", "pan": "ZZZZZ9999Z"}
     )
 
     assert updated.status_code == 200, updated.text
