@@ -99,6 +99,29 @@ def test_normalize_gstin_blank():
     assert normalize_gstin("") is None
 
 
+def test_company_profile_update_rejects_pan_mismatching_gstin():
+    with pytest.raises(ValidationError, match="PAN does not match"):
+        CompanyProfileUpdate(
+            name="Test",
+            address="Address",
+            phone_number="",
+            gst="27AAPFU0939F1ZV",
+            pan="ZZZZZ9999Z",
+        )
+
+
+def test_company_profile_update_accepts_matching_pan_and_gstin():
+    value = CompanyProfileUpdate(
+        name="Test",
+        address="Address",
+        phone_number="",
+        gst="27AAPFU0939F1ZV",
+        pan="aapfu0939f",
+    )
+    assert value.gst == "27AAPFU0939F1ZV"
+    assert value.pan == "AAPFU0939F"
+
+
 def test_normalize_gstin_invalid_length():
     with pytest.raises(ValueError, match="Invalid GSTIN format"):
         normalize_gstin("27ABCDE1234F1Z")

@@ -146,8 +146,11 @@ class CompanyProfileUpdate(CompanyProfileBase):
         # Only when the request carries a GSTIN or a blank PAN: assigning here
         # marks `pan` as sent, and an update that sends neither keeps the saved
         # PAN (#1348).
+        gstin_pan = pan_from_gstin(self.gst)
+        if self.pan and gstin_pan and self.pan != gstin_pan:
+            raise ValueError("PAN does not match the PAN embedded in the GSTIN")
         if not self.pan and {"pan", "gst"} & self.model_fields_set:
-            self.pan = pan_from_gstin(self.gst)
+            self.pan = gstin_pan
         return self
 
 
